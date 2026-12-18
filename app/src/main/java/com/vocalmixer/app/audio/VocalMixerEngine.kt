@@ -125,12 +125,12 @@ class VocalMixerEngine {
 
     private fun processAudio(context: Context) {
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        val usbInput = audioManager.devices.firstOrNull { device ->
+        val usbInput = audioManager.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull { device ->
             device.isSource &&
                 (device.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
                     device.type == AudioDeviceInfo.TYPE_USB_HEADSET)
         }
-        val usbOutput = audioManager.devices.firstOrNull { device ->
+        val usbOutput = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { device ->
             device.isSink &&
                 (device.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
                     device.type == AudioDeviceInfo.TYPE_USB_HEADSET)
@@ -155,10 +155,10 @@ class VocalMixerEngine {
                     .build()
             )
             .setBufferSizeInBytes(minRecord * 2)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && usbInput != null) {
-            recordBuilder.setPreferredDevice(usbInput)
-        }
         val record = recordBuilder.build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && usbInput != null) {
+            record.preferredDevice = usbInput
+        }
         val minTrack = AudioTrack.getMinBufferSize(
             SAMPLE_RATE,
             AudioFormat.CHANNEL_OUT_MONO,
@@ -180,10 +180,10 @@ class VocalMixerEngine {
             )
             .setBufferSizeInBytes(minTrack * 2)
             .setTransferMode(AudioTrack.MODE_STREAM)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && usbOutput != null) {
-            trackBuilder.setPreferredDevice(usbOutput)
-        }
         val track = trackBuilder.build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && usbOutput != null) {
+            track.preferredDevice = usbOutput
+        }
 
         if (record.state != AudioRecord.STATE_INITIALIZED ||
             track.state != AudioTrack.STATE_INITIALIZED

@@ -130,7 +130,7 @@ fun VocalMixerScreen(
 
     Column(
         modifier = Modifier
-            .fillMaxSize
+            .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
         TopAppBar(
@@ -184,7 +184,7 @@ fun VocalMixerScreen(
                                     permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 } else if (enabled) {
                                     engine.updateSettings(settings)
-                                    engine.start(this@MainActivity)
+                                    engine.start(context)
                                     liveEnabled = true
                                 } else {
                                     engine.stop()
